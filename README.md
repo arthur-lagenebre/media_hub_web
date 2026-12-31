@@ -1,5 +1,7 @@
 # media_hub_web
 
+[![Tests](https://github.com/arthur-lagenebre/media_hub_web/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/arthur-lagenebre/media_hub_web/actions/workflows/tests.yml)
+
 L'interface web de [media_hub_api](https://github.com/arthur-lagenebre/media_hub_api), pour l'ordinateur et la tablette. Angular 22, sans autre bibliothèque.
 
 Fait : connexion par jeton, barre des bibliothèques, accueil (Reprendre, derniers ajouts, pas encore vus). Les cartes ne s'ouvrent pas encore : ni fiche, ni lecteur.
