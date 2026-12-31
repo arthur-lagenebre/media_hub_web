@@ -1,0 +1,56 @@
+/* La planche est le bord bas de chaque image : sans espace entre les cartes, elle court d'un bout à l'autre du rayon. */
+:host {
+  --cover: 9.5rem;
+  --ratio: 2 / 3;
+  display: block;
+}
+:host([data-kind='music']) {
+  --cover: 10.5rem;
+  --ratio: 1;
+}
+
+h3 {
+  padding: 0 var(--gutter);
+  color: var(--faded);
+  font-size: 1rem;
+  font-weight: 400;
+}
+ul {
+  display: flex;
+  padding: 1rem var(--gutter) 0.5rem;
+  overflow-x: auto;
+}
+ul:focus-visible {
+  outline-offset: -3px;
+}
+li {
+  flex: none;
+  width: calc(var(--cover) + 1.25rem);
+}
+
+app-cover {
+  width: var(--cover);
+  aspect-ratio: var(--ratio);
+}
+.title {
+  margin-top: 0;
+  padding: 0.6rem 1.25rem 0 0;
+  border-top: 6px solid var(--edge);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.detail {
+  padding-right: 1.25rem;
+  color: var(--faded);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1500px) {
+  :host {
+    --cover: 12rem;
+  }
+  :host([data-kind='music']) {
+    --cover: 13rem;
+  }
+}

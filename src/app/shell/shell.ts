@@ -1,0 +1,38 @@
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Session } from '../session/session';
+import { HubState } from './hub-state';
+
+/** Le cadre des pages d'un compte connecté : la barre du haut et la page. */
+@Component({
+  selector: 'app-shell',
+  imports: [RouterLink, RouterOutlet],
+  styleUrl: './shell.css',
+  template: `
+    <header>
+      <a class="brand" routerLink="/">Médiathèque</a>
+
+      <nav aria-label="Bibliothèques">
+        @for (library of hub.libraries(); track library.id) {
+          <a routerLink="/" [fragment]="library.id" [attr.data-kind]="library.kind">{{ library.label }}</a>
+        }
+      </nav>
+
+      <span class="account">{{ hub.value()?.user?.name }}</span>
+      <button type="button" (click)="signOut()">Se déconnecter</button>
+    </header>
+
+    <router-outlet />
+  `,
+})
+export class Shell {
+  private readonly session = inject(Session);
+  private readonly router = inject(Router);
+
+  protected readonly hub = inject(HubState);
+
+  protected signOut(): void {
+    this.session.close();
+    void this.router.navigate(['/connexion']);
+  }
+}

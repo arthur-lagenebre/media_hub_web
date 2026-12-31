@@ -1,0 +1,92 @@
+/* Le mur et ses rayons. Chaque sorte de bibliothèque garde sa couleur partout. */
+:root {
+  --wall: #1b2a33;
+  --panel: #263943;
+  --label: #f3efe6;
+  --faded: #a9bac3;
+  --edge: #8fb4ff;
+  --gutter: clamp(1.25rem, 3vw, 3.5rem);
+  color-scheme: dark;
+}
+
+[data-kind='movies'] {
+  --edge: #f2b441;
+}
+[data-kind='shows'] {
+  --edge: #4cc3b0;
+}
+[data-kind='music'] {
+  --edge: #ff8a5c;
+}
+[data-kind='books'] {
+  --edge: #9bd16b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--label);
+  font:
+    1rem/1.45 'Segoe UI Variable Text',
+    'Segoe UI',
+    Roboto,
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  color: var(--label);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+:focus-visible {
+  outline: 3px solid var(--edge);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Le jeton de session est lisible par les scripts de la page : aucun script étranger ni écrit dans la page. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Les adresses des médias portent un jeton : ne jamais les transmettre à un autre site. -->
+    <meta name="referrer" content="same-origin" />
+    <meta name="theme-color" content="#1b2a33" />
+    <title>Médiathèque</title>
+    <base href="/" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
