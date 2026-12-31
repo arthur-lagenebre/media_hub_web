@@ -22,6 +22,8 @@ npm run format                                # corrige le format
 npm start                                     # http://localhost:4200, API donnée par HUB_API
 ```
 
+GitHub Actions relance tests, build et format sur chaque pull request et sur `main` (`.github/workflows/tests.yml`) : garder les mêmes commandes ici, dans `/check` et dans ce fichier.
+
 ## Architecture
 
 Chaque dossier de `src/app` est un domaine.
