@@ -1,5 +1,5 @@
-import { httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api/api-error';
 import type { HomePage as HomeAnswer } from '../api/types';
@@ -18,7 +18,7 @@ import { Shelf } from './shelf';
       @if (home.hasValue()) {
         @if (resumes().length) {
           <section aria-labelledby="reprendre">
-            <h1 id="reprendre">Reprendre</h1>
+            <h1 #heading id="reprendre" tabindex="-1">Reprendre</h1>
             <ul class="resumes">
               @for (card of resumes(); track card.id) {
                 <li>
@@ -30,9 +30,15 @@ import { Shelf } from './shelf';
                     <p class="title">{{ card.title }}</p>
                     <p class="detail">{{ card.detail }}</p>
                   </a>
+                  <button type="button" [attr.aria-label]="'Retirer ' + card.title + ' de Reprendre'" (click)="dismiss(card.item, heading)">
+                    Retirer
+                  </button>
                 </li>
               }
             </ul>
+            @if (problem()) {
+              <p class="problem" role="alert">{{ problem() }}</p>
+            }
           </section>
         } @else {
           <h1 class="unseen">Accueil</h1>
@@ -69,10 +75,13 @@ import { Shelf } from './shelf';
   `,
 })
 export class HomePage {
+  private readonly http = inject(HttpClient);
   private readonly hub = inject(HubState);
 
   protected readonly home = httpResource<HomeAnswer>(() => '/api/home');
   protected readonly message = computed(() => errorMessage(this.home.error()));
+  /** Pourquoi le dernier retrait n'a pas été enregistré. */
+  protected readonly problem = signal('');
   protected readonly showsLatest = computed(() => this.hub.settings()?.home_latest !== 'hide');
   protected readonly showsUnseen = computed(() => this.hub.settings()?.home_unseen !== 'hide');
 
@@ -85,5 +94,18 @@ export class HomePage {
 
   constructor() {
     restoreScroll(() => this.home.hasValue());
+  }
+
+  /** La progression reste : le titre revient dès qu'on le relance. */
+  protected dismiss(item: string, heading: HTMLElement): void {
+    this.http.post(`/api/item/${encodeURIComponent(item)}/dismiss`, {}).subscribe({
+      next: () => {
+        this.problem.set('');
+        // Le bouton disparaît avec sa carte : le clavier repart du début de la liste.
+        heading.focus({ preventScroll: true });
+        this.home.reload();
+      },
+      error: (error: unknown) => this.problem.set(errorMessage(error)),
+    });
   }
 }

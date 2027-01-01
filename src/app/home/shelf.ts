@@ -19,6 +19,9 @@ import { shelfView } from './cards';
         <li>
           <a class="card-link" [routerLink]="item.link" [queryParams]="item.params">
             <app-cover [sources]="item.sources" [title]="item.title" />
+            @if (item.mark) {
+              <p class="mark">{{ item.mark }}</p>
+            }
             <p class="title">{{ item.title }}</p>
             <p class="detail">{{ item.detail }}</p>
           </a>
