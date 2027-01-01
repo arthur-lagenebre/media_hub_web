@@ -4,7 +4,7 @@
 
 L'interface web de [media_hub_api](https://github.com/arthur-lagenebre/media_hub_api), pour l'ordinateur et la tablette. Angular 22, sans autre bibliothèque.
 
-Fait : connexion par jeton, barre des bibliothèques, accueil (Reprendre, derniers ajouts, pas encore vus), page d'une bibliothèque (recherche, filtres, tris), fiche d'un film, d'une série, d'un album ou d'une série de livres, lecteur vidéo (reprise, pistes audio, sous-titres texte, épisode suivant), page d'un artiste, lecteur de musique qui continue d'une page à l'autre. Les livres ne se lisent pas encore.
+Fait : connexion par jeton, barre des bibliothèques, accueil (Reprendre, derniers ajouts, pas encore vus), page d'une bibliothèque (recherche, filtres, tris), fiche d'un film, d'une série, d'un album ou d'une série de livres, lecteur vidéo (reprise, pistes audio, sous-titres texte, épisode suivant), page d'un artiste, lecteur de musique qui continue d'une page à l'autre, liseuse pour les BD et mangas (cbz) et les romans (epub). Les formats cbr, mobi et azw3 ne se lisent pas.
 
 ## Lancer
 
