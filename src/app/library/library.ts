@@ -12,7 +12,7 @@ export interface Filters {
   section?: string;
   sort?: string;
   filter?: string;
-  /** Une saga de films ou un artiste : la page ne montre que ses titres. */
+  /** Une saga : la page ne montre que ses films. */
   group?: string;
   page: number;
 }
@@ -22,8 +22,7 @@ export function libraryQuery(kind: Kind | undefined, settings: StateView['settin
   const { page, group, ...chosen } = filters;
   const range = { offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE };
 
-  // shortcut: un artiste se retrouve par son nom, donc un homonyme ou un titre qui le cite aussi ; à remplacer par la page d'un artiste.
-  if (group) return { ...(kind === 'music' ? { q: group } : { group, sort: 'part' }), ...range };
+  if (group) return { group, sort: 'part', ...range };
 
   return {
     ...Object.fromEntries(Object.entries(chosen).filter((x): x is [string, string] => !!x[1])),

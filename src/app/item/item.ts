@@ -1,4 +1,5 @@
 import type { EntryCard, ItemPage, StateView } from '../api/types';
+import type { Track } from '../music/audio-player';
 
 type Hiding = StateView['settings']['hide_spoilers'];
 
@@ -47,7 +48,6 @@ export function creditsOf(item: ItemPage): Credits[] {
   const missing = item.missing?.map((x) => [item.missing!.length > 1 ? x.label : '', x.numbers.join(', ')].filter(Boolean).join(' '));
 
   return [
-    { label: 'Artiste', text: item.artist },
     { label: 'Réalisation', text: item.directors?.join(', ') },
     { label: 'Scénario', text: item.writers?.join(', ') },
     { label: 'Avec', text: item.actors?.map((x) => (x.role ? `${x.name} (${x.role})` : x.name)).join(', ') },
@@ -57,6 +57,27 @@ export function creditsOf(item: ItemPage): Credits[] {
     { label: 'Label', text: item.type === 'album' ? item.label : '' },
     { label: 'Manquants', text: missing?.join(' ; ') },
   ].filter((x): x is Credits => !!x.text);
+}
+
+/** Les artistes d'un album ; `id` mène à leur page quand l'API le donne. */
+export function artistsOf(item: ItemPage): { name: string; id?: string | null }[] {
+  const artists = item.credits ?? [{ name: item.artist ?? null, id: item.artist_id ?? null }];
+
+  return item.type === 'album' ? artists.flatMap(({ name, id }) => (name ? [{ name, id }] : [])) : [];
+}
+
+/** Les pistes d'un album, telles que le lecteur de musique les attend. */
+export function tracksOf(item: ItemPage): Track[] {
+  if (item.type !== 'album') return [];
+
+  return item.entries.map((x) => ({
+    id: x.id,
+    title: x.title,
+    artist: x.artist || item.artist || '',
+    album: item.title,
+    item: item.id,
+    cover: item.cover,
+  }));
 }
 
 export interface EntryView {

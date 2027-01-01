@@ -24,6 +24,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', title: 'Médiathèque', loadComponent: () => import('./home/home-page').then((x) => x.HomePage) },
       { path: 'bibliotheque/:id', title: 'Médiathèque', loadComponent: () => import('./library/library-page').then((x) => x.LibraryPage) },
+      { path: 'artiste/:library/:id', title: 'Médiathèque', loadComponent: () => import('./music/artist-page').then((x) => x.ArtistPage) },
       { path: 'titre/:id', title: 'Médiathèque', loadComponent: () => import('./item/item-page').then((x) => x.ItemPage) },
     ],
   },

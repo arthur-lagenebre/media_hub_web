@@ -43,7 +43,7 @@ function episodeName(card: ContinueCard, hidesTitle: boolean): string {
 export interface ShelfView {
   id: string;
   link: string;
-  /** Un artiste ou une saga ouvrent leur bibliothèque, réduite à leurs titres. */
+  /** Une saga ouvre sa bibliothèque, réduite à ses films. */
   params?: { group: string };
   title: string;
   detail: string;
@@ -55,8 +55,7 @@ export function shelfView(card: LibraryPage['items'][number], library: Pick<Home
   if (card.type === 'artist') {
     return {
       id: card.id,
-      link: `/bibliotheque/${card.lib}`,
-      params: { group: card.title },
+      link: `/artiste/${card.lib}/${card.id}`,
       title: card.title,
       detail: card.n > 1 ? `${card.n} albums` : '1 album',
       sources: [`/img/artist/${card.lib}/${card.id}`, `/img/item/${card.album}`],

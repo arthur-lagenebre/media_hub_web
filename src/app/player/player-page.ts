@@ -8,6 +8,7 @@ import { errorMessage } from '../api/api-error';
 import type { PlayOrder, PlayPlan, ProgressReport, StateView, StreamStart } from '../api/types';
 import { clock } from '../item/item';
 import { MediaUrls } from '../media/media-url';
+import { AudioPlayer } from '../music/audio-player';
 import { HubState } from '../shell/hub-state';
 import { abilities, headingOf, within } from './player';
 
@@ -191,6 +192,8 @@ export class PlayerPage {
 
   constructor() {
     const title = inject(Title);
+
+    inject(AudioPlayer).pause();
     const reports = setInterval(() => {
       if (!this.paused()) this.report()?.subscribe();
     }, REPORT_EVERY);

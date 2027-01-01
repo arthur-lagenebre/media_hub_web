@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { PlayerBar } from '../music/player-bar';
 import { Session } from '../session/session';
 import { HubState } from './hub-state';
 
 /** Le cadre des pages d'un compte connecté : la barre du haut et la page. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [PlayerBar, RouterLink, RouterLinkActive, RouterOutlet],
   styleUrl: './shell.css',
   template: `
     <header>
@@ -29,6 +30,7 @@ import { HubState } from './hub-state';
     </header>
 
     <router-outlet />
+    <app-player-bar />
   `,
 })
 export class Shell {
