@@ -1,0 +1,19 @@
+section {
+  margin-top: 2.5rem;
+}
+h2 {
+  padding: 0 var(--gutter);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+h2 span {
+  color: var(--faded);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+.more {
+  display: inline-grid;
+  min-height: 2.75rem;
+  margin: 0.5rem var(--gutter) 0;
+  align-content: center;
+}

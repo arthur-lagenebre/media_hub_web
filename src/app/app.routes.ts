@@ -33,6 +33,12 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', title: 'Médiathèque', loadComponent: () => import('./home/home-page').then((x) => x.HomePage) },
       { path: 'bibliotheque/:id', title: 'Médiathèque', loadComponent: () => import('./library/library-page').then((x) => x.LibraryPage) },
       { path: 'artiste/:library/:id', title: 'Médiathèque', loadComponent: () => import('./music/artist-page').then((x) => x.ArtistPage) },
+      {
+        path: 'recherche',
+        title: 'Recherche · Médiathèque',
+        loadComponent: () => import('./search/search-page').then((x) => x.SearchPage),
+      },
+      { path: 'personne/:name', title: 'Médiathèque', loadComponent: () => import('./search/person-page').then((x) => x.PersonPage) },
       { path: 'titre/:id', title: 'Médiathèque', loadComponent: () => import('./item/item-page').then((x) => x.ItemPage) },
     ],
   },

@@ -25,6 +25,7 @@ import { HubState } from './hub-state';
         }
       </nav>
 
+      <a class="search" routerLink="/recherche" routerLinkActive="here" ariaCurrentWhenActive="page">Rechercher</a>
       <span class="account">{{ hub.value()?.user?.name }}</span>
       <button type="button" (click)="signOut()">Se déconnecter</button>
     </header>

@@ -50,10 +50,25 @@ nav a::after {
 nav a.here {
   font-weight: 700;
 }
+.search {
+  display: grid;
+  min-height: 2.75rem;
+  align-content: center;
+}
+.search.here {
+  font-weight: 700;
+}
 .account {
   max-width: 12rem;
   overflow: hidden;
   color: var(--faded);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Sur une tablette en hauteur, la place va aux bibliothèques. */
+@media (max-width: 900px) {
+  .account {
+    display: none;
+  }
 }
