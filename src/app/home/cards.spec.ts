@@ -45,8 +45,7 @@ describe('shelfView', () => {
   it('montre un artiste par sa photo, puis à défaut par la pochette d’un album', () => {
     expect(shelfView(artist, { id: 'musique', kind: 'music' })).toEqual({
       id: 'a1',
-      link: '/bibliotheque/musique',
-      params: { group: 'Daft Punk' },
+      link: '/artiste/musique/a1',
       title: 'Daft Punk',
       detail: '4 albums',
       sources: ['/img/artist/musique/a1', '/img/item/9'],

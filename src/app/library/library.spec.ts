@@ -18,16 +18,13 @@ describe('libraryQuery', () => {
     expect(libraryQuery('music', settings({ music_view: 'artists' }), { page: 1 })).toMatchObject({ view: 'artists' });
   });
 
-  it('montre les titres d’une saga ou d’un artiste, pas leur vignette', () => {
-    const artists = settings({ music_view: 'artists' });
-
+  it('montre les films d’une saga, pas sa vignette', () => {
     expect(libraryQuery('movies', settings(), { page: 1, group: 'Alien' })).toEqual({
       group: 'Alien',
       sort: 'part',
       offset: 0,
       limit: 120,
     });
-    expect(libraryQuery('music', artists, { page: 1, group: 'Daft Punk' })).toEqual({ q: 'Daft Punk', offset: 0, limit: 120 });
   });
 });
 
