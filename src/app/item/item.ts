@@ -41,6 +41,8 @@ export function factsOf(item: ItemPage): string[] {
 export interface Credits {
   label: string;
   text: string;
+  /** Ceux qui ont une page, à la place du texte. */
+  people?: { name: string; role?: string }[];
 }
 
 /** Ceux qui ont fait le titre, et ce qui manque à une série de livres. */
@@ -48,15 +50,16 @@ export function creditsOf(item: ItemPage): Credits[] {
   const missing = item.missing?.map((x) => [item.missing!.length > 1 ? x.label : '', x.numbers.join(', ')].filter(Boolean).join(' '));
 
   return [
-    { label: 'Réalisation', text: item.directors?.join(', ') },
+    { label: 'Réalisation', text: '', people: item.directors?.map((name) => ({ name })) },
+    // L'API ne fait pas de page à un scénariste.
     { label: 'Scénario', text: item.writers?.join(', ') },
-    { label: 'Avec', text: item.actors?.map((x) => (x.role ? `${x.name} (${x.role})` : x.name)).join(', ') },
+    { label: 'Avec', text: '', people: item.actors },
     { label: 'Auteurs', text: item.authors?.join(', ') },
     { label: 'Éditeur', text: item.publisher },
     // Pour un livre, `label` répète le rayon.
     { label: 'Label', text: item.type === 'album' ? item.label : '' },
     { label: 'Manquants', text: missing?.join(' ; ') },
-  ].filter((x): x is Credits => !!x.text);
+  ].filter((x): x is Credits => !!x.text || !!x.people?.length);
 }
 
 /** Les artistes d'un album ; `id` mène à leur page quand l'API le donne. */
