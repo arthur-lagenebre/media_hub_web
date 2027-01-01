@@ -1,5 +1,5 @@
 import type { EntryCard, ItemPage } from '../api/types';
-import { clock, creditsOf, entryView, factsOf, groupsOf, playOf, runtime } from './item';
+import { artistsOf, clock, creditsOf, entryView, factsOf, groupsOf, playOf, runtime } from './item';
 
 const episode = {
   id: 'e2',
@@ -100,6 +100,26 @@ describe('playOf', () => {
 
   it('ne propose rien pour un livre', () => {
     expect(playOf(show({ type: 'series', resume: 'e2', entries: [entry({ kind: 'book' })] }))).toBeUndefined();
+  });
+});
+
+describe('artistsOf', () => {
+  it('donne l’artiste d’un album, ou chacun de ceux d’une collaboration', () => {
+    const album = { type: 'album', artist: 'A & B', artist_id: 'a' };
+
+    expect(artistsOf(show(album))).toEqual([{ name: 'A & B', id: 'a' }]);
+    expect(
+      artistsOf(
+        show({
+          ...album,
+          credits: [
+            { name: 'A', id: 'a' },
+            { name: 'B', id: 'b' },
+          ],
+        }),
+      ).map((x) => x.name),
+    ).toEqual(['A', 'B']);
+    expect(artistsOf(show())).toEqual([]);
   });
 });
 

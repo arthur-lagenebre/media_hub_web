@@ -47,7 +47,19 @@ dt {
   align-content: center;
   justify-self: start;
 }
-h3 a {
+/* Lance la musique sans changer de page : un bouton, qui a l'air du lien d'un épisode. */
+.track {
+  padding: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: left;
+  text-decoration: underline;
+}
+.track[aria-current] {
+  color: var(--edge);
+}
+h3 a,
+.artist {
   display: inline-grid;
   min-height: 2.75rem;
   align-content: center;
@@ -61,7 +73,11 @@ dl div {
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
 }
+dt {
+  align-self: center;
+}
 dd {
+  grid-column: 2;
   margin: 0;
 }
 .links {

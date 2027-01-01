@@ -14,6 +14,11 @@ export class HubState {
   readonly libraries = computed(() => this.value()?.libraries ?? []);
   readonly settings = computed(() => this.value()?.settings);
 
+  /** Le droit de lire une bibliothèque ne va pas avec celui de la voir. */
+  mayPlay(library: string): boolean {
+    return this.libraries().some((x) => x.id === library && x.play);
+  }
+
   reload(): void {
     this.state.reload();
   }

@@ -6,8 +6,10 @@ import { errorMessage } from '../api/api-error';
 import type { ItemPage as ItemAnswer } from '../api/types';
 import { Shelf } from '../home/shelf';
 import { Cover } from '../media/cover';
+import { AudioPlayer, type Track } from '../music/audio-player';
 import { HubState } from '../shell/hub-state';
-import { creditsOf, entryView, factsOf, groupsOf, playOf } from './item';
+import { restoreScroll } from '../shell/restore-scroll';
+import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } from './item';
 
 /** La fiche d'un film, d'une série, d'un album ou d'une série de livres. */
 @Component({
@@ -31,12 +33,28 @@ import { creditsOf, entryView, factsOf, groupsOf, playOf } from './item';
               }
               @if (view.play; as play) {
                 <a class="play" [routerLink]="['/lecture', play.id]" [state]="{ fromItem: true }">{{ play.label }}</a>
+              } @else if (view.tracks.length) {
+                <button type="button" class="play" (click)="audio.play(view.tracks)">Écouter</button>
               }
               @if (view.summary) {
                 <p class="summary">{{ view.summary }}</p>
               }
-              @if (view.credits.length) {
+              @if (view.credits.length || view.artists.length) {
                 <dl>
+                  @if (view.artists.length) {
+                    <div>
+                      <dt>{{ view.artists.length > 1 ? 'Artistes' : 'Artiste' }}</dt>
+                      @for (artist of view.artists; track $index) {
+                        <dd>
+                          @if (artist.id) {
+                            <a class="artist" [routerLink]="['/artiste', view.library.id, artist.id]">{{ artist.name }}</a>
+                          } @else {
+                            {{ artist.name }}
+                          }
+                        </dd>
+                      }
+                    </div>
+                  }
                   @for (credit of view.credits; track credit.label) {
                     <div>
                       <dt>{{ credit.label }}</dt>
@@ -72,6 +90,15 @@ import { creditsOf, entryView, factsOf, groupsOf, playOf } from './item';
                       <h3>
                         @if (view.play) {
                           <a [routerLink]="['/lecture', entry.id]" [state]="{ fromItem: true }">{{ entry.title }}</a>
+                        } @else if (view.tracks.length) {
+                          <button
+                            type="button"
+                            class="track"
+                            [attr.aria-current]="audio.track()?.id === entry.id || null"
+                            (click)="playTrack(view.tracks, entry.id)"
+                          >
+                            {{ entry.title }}
+                          </button>
                         } @else {
                           {{ entry.title }}
                         }
@@ -115,6 +142,7 @@ import { creditsOf, entryView, factsOf, groupsOf, playOf } from './item';
 })
 export class ItemPage {
   private readonly hub = inject(HubState);
+  protected readonly audio = inject(AudioPlayer);
 
   /** Donné par l'adresse de la page. */
   readonly id = input.required<string>();
@@ -129,11 +157,13 @@ export class ItemPage {
     // Tant que les réglages du compte ne sont pas là, tout ce qu'ils peuvent masquer l'est.
     const hiding = this.hub.settings()?.hide_spoilers ?? 'all';
 
-    const mayPlay = this.hub.libraries().some((x) => x.id === item.library.id && x.play);
+    const mayPlay = this.hub.mayPlay(item.library.id);
 
     return {
       ...item,
       play: mayPlay ? playOf(item) : undefined,
+      tracks: mayPlay ? tracksOf(item) : [],
+      artists: artistsOf(item),
       facts: factsOf(item),
       credits: creditsOf(item),
       film: item.type === 'movie' && item.entries.length === 1 ? entryView(item.entries[0], item, hiding) : undefined,
@@ -145,8 +175,16 @@ export class ItemPage {
   constructor() {
     const title = inject(Title);
 
+    restoreScroll(() => this.item.hasValue());
     effect(() => {
       if (this.item.hasValue()) title.setTitle(`${this.item.value().title} · Médiathèque`);
     });
+  }
+
+  protected playTrack(tracks: readonly Track[], id: string): void {
+    this.audio.play(
+      tracks,
+      tracks.findIndex((x) => x.id === id),
+    );
   }
 }
