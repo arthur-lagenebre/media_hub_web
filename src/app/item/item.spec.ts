@@ -1,5 +1,5 @@
 import type { EntryCard, ItemPage } from '../api/types';
-import { clock, creditsOf, entryView, factsOf, groupsOf, runtime } from './item';
+import { clock, creditsOf, entryView, factsOf, groupsOf, playOf, runtime } from './item';
 
 const episode = {
   id: 'e2',
@@ -86,6 +86,20 @@ describe('groupsOf', () => {
 
   it('ne liste pas le fichier unique d’un film', () => {
     expect(groupsOf(show({ type: 'movie', entries: [entry()] }), 'show')).toEqual([]);
+  });
+});
+
+describe('playOf', () => {
+  it('propose l’épisode que donne l’API, à lire ou à reprendre', () => {
+    const progress = { position: 750, duration: 3000, done: false, updated: 0 };
+
+    expect(playOf(show({ resume: 'e2', entries: [entry()] }))).toEqual({ id: 'e2', label: 'Lire : saison 1, épisode 2' });
+    expect(playOf(show({ resume: 'e2', entries: [entry({ progress })] }))?.label).toBe('Reprendre : saison 1, épisode 2');
+    expect(playOf(show({ type: 'movie', resume: 'e2', entries: [entry()] }))?.label).toBe('Lire');
+  });
+
+  it('ne propose rien pour un livre', () => {
+    expect(playOf(show({ type: 'series', resume: 'e2', entries: [entry({ kind: 'book' })] }))).toBeUndefined();
   });
 });
 

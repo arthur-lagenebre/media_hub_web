@@ -104,6 +104,20 @@ function entryDetail(entry: EntryCard, item: ItemPage): string {
   return [guest, entry.duration ? clock(entry.duration) : ''].filter(Boolean).join(' · ');
 }
 
+/** Le bouton de lecture d'une vidéo : le fichier que l'API propose, et ce que fera le bouton. */
+export function playOf(item: ItemPage): { id: string; label: string } | undefined {
+  const entry = item.entries.find((x) => x.id === item.resume);
+
+  if (entry?.kind !== 'video') return undefined;
+
+  const verb = entry.progress && !entry.progress.done ? 'Reprendre' : 'Lire';
+  const place = [entry.season ? `saison ${entry.season}` : '', entry.number === null ? '' : `épisode ${entry.number}`]
+    .filter(Boolean)
+    .join(', ');
+
+  return { id: entry.id, label: item.type === 'show' && place ? `${verb} : ${place}` : verb };
+}
+
 export interface EntryGroup {
   title: string;
   /** Une série n'ouvre que la saison où reprendre. */

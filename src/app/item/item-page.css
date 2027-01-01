@@ -34,6 +34,24 @@ dt {
 .summary {
   white-space: pre-line;
 }
+/* Un lien, pas un bouton : il mène à une page et s'ouvre dans un autre onglet. */
+.play {
+  display: grid;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border-radius: 0.35rem;
+  background: var(--edge);
+  color: var(--wall);
+  font-weight: 600;
+  text-decoration: none;
+  align-content: center;
+  justify-self: start;
+}
+h3 a {
+  display: inline-grid;
+  min-height: 2.75rem;
+  align-content: center;
+}
 dl {
   display: grid;
   margin: 0;

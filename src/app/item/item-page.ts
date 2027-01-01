@@ -1,17 +1,18 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api/api-error';
 import type { ItemPage as ItemAnswer } from '../api/types';
 import { Shelf } from '../home/shelf';
 import { Cover } from '../media/cover';
 import { HubState } from '../shell/hub-state';
-import { creditsOf, entryView, factsOf, groupsOf } from './item';
+import { creditsOf, entryView, factsOf, groupsOf, playOf } from './item';
 
 /** La fiche d'un film, d'une série, d'un album ou d'une série de livres. */
 @Component({
   selector: 'app-item-page',
-  imports: [Cover, Shelf],
+  imports: [Cover, RouterLink, Shelf],
   styleUrl: './item-page.css',
   template: `
     <main>
@@ -27,6 +28,9 @@ import { creditsOf, entryView, factsOf, groupsOf } from './item';
                 <p>Vu</p>
               } @else if (view.film?.ratio) {
                 <progress [value]="view.film!.ratio" [attr.aria-label]="'Progression de ' + view.title"></progress>
+              }
+              @if (view.play; as play) {
+                <a class="play" [routerLink]="['/lecture', play.id]" [state]="{ fromItem: true }">{{ play.label }}</a>
               }
               @if (view.summary) {
                 <p class="summary">{{ view.summary }}</p>
@@ -65,7 +69,13 @@ import { creditsOf, entryView, factsOf, groupsOf } from './item';
                       <app-cover [sources]="entry.sources" [title]="entry.title" />
                     }
                     <div class="text">
-                      <h3>{{ entry.title }}</h3>
+                      <h3>
+                        @if (view.play) {
+                          <a [routerLink]="['/lecture', entry.id]" [state]="{ fromItem: true }">{{ entry.title }}</a>
+                        } @else {
+                          {{ entry.title }}
+                        }
+                      </h3>
                       @if (entry.summary) {
                         <p>{{ entry.summary }}</p>
                       }
@@ -119,8 +129,11 @@ export class ItemPage {
     // Tant que les réglages du compte ne sont pas là, tout ce qu'ils peuvent masquer l'est.
     const hiding = this.hub.settings()?.hide_spoilers ?? 'all';
 
+    const mayPlay = this.hub.libraries().some((x) => x.id === item.library.id && x.play);
+
     return {
       ...item,
+      play: mayPlay ? playOf(item) : undefined,
       facts: factsOf(item),
       credits: creditsOf(item),
       film: item.type === 'movie' && item.entries.length === 1 ? entryView(item.entries[0], item, hiding) : undefined,
