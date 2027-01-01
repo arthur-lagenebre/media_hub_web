@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Session } from '../session/session';
 import { HubState } from './hub-state';
 
 /** Le cadre des pages d'un compte connecté : la barre du haut et la page. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   styleUrl: './shell.css',
   template: `
     <header>
@@ -14,7 +14,13 @@ import { HubState } from './hub-state';
 
       <nav aria-label="Bibliothèques">
         @for (library of hub.libraries(); track library.id) {
-          <a routerLink="/" [fragment]="library.id" [attr.data-kind]="library.kind">{{ library.label }}</a>
+          <a
+            [routerLink]="['/bibliotheque', library.id]"
+            routerLinkActive="here"
+            ariaCurrentWhenActive="page"
+            [attr.data-kind]="library.kind"
+            >{{ library.label }}</a
+          >
         }
       </nav>
 

@@ -1,13 +1,11 @@
 import { httpResource } from '@angular/common/http';
-import { ViewportScroller } from '@angular/common';
-import { Component, afterRenderEffect, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Router, RouterLink, Scroll } from '@angular/router';
-import { filter } from 'rxjs';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api/api-error';
 import type { HomePage as HomeAnswer } from '../api/types';
 import { Cover } from '../media/cover';
 import { HubState } from '../shell/hub-state';
+import { restoreScroll } from '../shell/restore-scroll';
 import { resumeView } from './cards';
 import { Shelf } from './shelf';
 
@@ -41,9 +39,9 @@ import { Shelf } from './shelf';
         }
 
         @for (library of home.value().libraries; track library.id) {
-          <section [id]="library.id" [attr.aria-labelledby]="library.id + '-titre'">
+          <section [attr.aria-labelledby]="library.id + '-titre'">
             <h2 [id]="library.id + '-titre'">
-              {{ library.label }} <span>{{ library.count }}</span>
+              <a [routerLink]="['/bibliotheque', library.id]">{{ library.label }}</a> <span>{{ library.count }}</span>
             </h2>
 
             @if (!library.count) {
@@ -72,8 +70,6 @@ import { Shelf } from './shelf';
 })
 export class HomePage {
   private readonly hub = inject(HubState);
-  private readonly viewport = inject(ViewportScroller);
-  private readonly scroll = toSignal(inject(Router).events.pipe(filter((x) => x instanceof Scroll)));
 
   protected readonly home = httpResource<HomeAnswer>(() => '/api/home');
   protected readonly message = computed(() => errorMessage(this.home.error()));
@@ -88,13 +84,6 @@ export class HomePage {
   });
 
   constructor() {
-    // Le routeur défile avant l'arrivée des rayons : on refait son défilement une fois la page remplie.
-    afterRenderEffect(() => {
-      const scroll = this.scroll();
-
-      if (!scroll || !this.home.hasValue()) return;
-      if (scroll.position) this.viewport.scrollToPosition(scroll.position);
-      else if (scroll.anchor) this.viewport.scrollToAnchor(scroll.anchor);
-    });
+    restoreScroll(() => this.home.hasValue());
   }
 }

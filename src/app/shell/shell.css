@@ -34,6 +34,9 @@ nav a::after {
   background: var(--edge);
   content: '';
 }
+nav a.here {
+  font-weight: 700;
+}
 .account {
   max-width: 12rem;
   overflow: hidden;
