@@ -33,6 +33,7 @@ Chaque dossier de `src/app` est un domaine.
 - `media/` : `MediaUrls` (et le pipe `mediaUrl`) est le seul endroit qui met un jeton dans une adresse. `Cover` montre une image, avec ses adresses de repli.
 - `shell/` : `Shell` est le cadre des pages connectées ; `HubState` lit `/api/state` (bibliothèques, droits, réglages) et renouvelle le jeton.
 - `home/` : l'accueil. Ce que montre une carte se calcule dans des fonctions pures (`cards.ts`), testées sans composant.
+- `item/` : la fiche d'un titre (`/titre/:id`), une seule page pour les quatre sortes ; même partage, calculs dans `item.ts`.
 
 Les pages se chargent à la demande dans `app.routes.ts`. Aucune ne doit s'appeler `/api`, `/img`, `/media` ou `/book` : ces adresses vont à l'API.
 

@@ -1,0 +1,118 @@
+main {
+  padding: 2rem 0 4rem;
+}
+.head {
+  display: grid;
+  grid-template-columns: clamp(10rem, 24vw, 19rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: start;
+  padding: 0 var(--gutter);
+  margin-bottom: 2.5rem;
+}
+.poster {
+  aspect-ratio: 2 / 3;
+  border-bottom: 6px solid var(--edge);
+}
+[data-kind='music'] .poster {
+  aspect-ratio: 1;
+}
+
+.info {
+  display: grid;
+  max-width: 46rem;
+  gap: 1rem;
+}
+h1 {
+  overflow-wrap: anywhere;
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+.detail,
+dt {
+  color: var(--faded);
+}
+.summary {
+  white-space: pre-line;
+}
+dl {
+  display: grid;
+  margin: 0;
+  gap: 0.35rem;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+dd {
+  margin: 0;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.links a {
+  display: grid;
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+details,
+section {
+  margin-bottom: 1.5rem;
+}
+details {
+  padding: 0 var(--gutter);
+}
+summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+h2 {
+  font-size: 1.5rem;
+}
+summary h2 {
+  display: inline;
+}
+section h2 {
+  padding: 0 var(--gutter);
+  margin-bottom: 0.5rem;
+}
+
+.entry {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--panel);
+}
+.entry app-cover {
+  flex: none;
+  width: 10rem;
+  aspect-ratio: 16 / 9;
+}
+[data-kind='books'] .entry app-cover {
+  width: 4.5rem;
+  aspect-ratio: 2 / 3;
+}
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.35rem;
+}
+.text p {
+  max-width: 46rem;
+}
+h3 {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+.entry .detail,
+.done {
+  flex: none;
+}
+.done {
+  color: var(--edge);
+  font-weight: 600;
+}

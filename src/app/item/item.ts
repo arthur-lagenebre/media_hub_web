@@ -1,0 +1,142 @@
+import type { EntryCard, ItemPage, StateView } from '../api/types';
+
+type Hiding = StateView['settings']['hide_spoilers'];
+
+/** « 2 h 05 », ou « 48 min » sous une heure. */
+export function runtime(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+function trackTime(seconds: number): string {
+  const whole = Math.round(seconds);
+
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+function counted(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count > 1 ? many : one}`;
+}
+
+/** La ligne sous le titre : l'année, la taille, les genres et la note. */
+export function factsOf(item: ItemPage): string[] {
+  const length = item.entries.reduce((sum, x) => sum + x.duration, 0);
+  const sizes = {
+    movie: () => [],
+    show: () => [item.seasons?.length ? counted(item.seasons.length, 'saison') : '', counted(item.entries.length, 'épisode')],
+    album: () => [counted(item.entries.length, 'titre')],
+    series: () => [counted(item.entries.length, item.unit ?? 'volume', item.units)],
+  }[item.type]();
+  const timed = item.type === 'movie' || item.type === 'album';
+  const rating = item.tmdb_rating ? `${item.tmdb_rating.toLocaleString('fr')}/10 sur TMDB` : '';
+
+  return [item.year, ...sizes, timed && length >= 60 ? runtime(length) : '', item.genres.join(', '), rating].filter(Boolean);
+}
+
+export interface Credits {
+  label: string;
+  text: string;
+}
+
+/** Ceux qui ont fait le titre, et ce qui manque à une série de livres. */
+export function creditsOf(item: ItemPage): Credits[] {
+  const missing = item.missing?.map((x) => [item.missing!.length > 1 ? x.label : '', x.numbers.join(', ')].filter(Boolean).join(' '));
+
+  return [
+    { label: 'Artiste', text: item.artist },
+    { label: 'Réalisation', text: item.directors?.join(', ') },
+    { label: 'Scénario', text: item.writers?.join(', ') },
+    { label: 'Avec', text: item.actors?.map((x) => (x.role ? `${x.name} (${x.role})` : x.name)).join(', ') },
+    { label: 'Auteurs', text: item.authors?.join(', ') },
+    { label: 'Éditeur', text: item.publisher },
+    // Pour un livre, `label` répète le rayon.
+    { label: 'Label', text: item.type === 'album' ? item.label : '' },
+    { label: 'Manquants', text: missing?.join(' ; ') },
+  ].filter((x): x is Credits => !!x.text);
+}
+
+export interface EntryView {
+  id: string;
+  title: string;
+  detail: string;
+  summary: string;
+  /** Vide pour une piste, qui n'a pas d'image à elle. */
+  sources: (string | undefined)[];
+  done: boolean;
+  /** La part déjà lue, de 0 à 1 ; 0 une fois le fichier fini. */
+  ratio: number;
+}
+
+/** Ce que montre la ligne d'un fichier. Un épisode pas commencé suit le réglage « Masquer les épisodes non vus ». */
+export function entryView(entry: EntryCard, item: ItemPage, hiding: Hiding): EntryView {
+  const { progress } = entry;
+  const hides = item.type === 'show' && !progress ? hiding : 'show';
+
+  return {
+    id: entry.id,
+    title: entryTitle(entry, item, hides === 'all'),
+    detail: entryDetail(entry, item),
+    summary: hides === 'image_summary' || hides === 'all' ? '' : entry.summary,
+    sources: entry.kind === 'audio' ? [] : [hides === 'show' ? entry.image : '', item.cover],
+    done: !!progress?.done,
+    ratio: progress && !progress.done && progress.duration > 0 ? Math.min(1, progress.position / progress.duration) : 0,
+  };
+}
+
+function entryTitle(entry: EntryCard, item: ItemPage, hidden: boolean): string {
+  if (item.type === 'show' && (hidden || !entry.title)) return entry.number === null ? 'Épisode' : `Épisode ${entry.number}`;
+
+  const numbered = item.type === 'show' || item.type === 'album';
+
+  return numbered && entry.number !== null ? `${entry.number}. ${entry.title}` : entry.title;
+}
+
+function entryDetail(entry: EntryCard, item: ItemPage): string {
+  if (entry.kind === 'book') return entry.pages ? counted(entry.pages, 'page') : '';
+  if (entry.kind === 'video') return entry.duration ? runtime(entry.duration) : '';
+
+  const guest = entry.artist === item.artist ? '' : entry.artist;
+
+  return [guest, entry.duration ? trackTime(entry.duration) : ''].filter(Boolean).join(' · ');
+}
+
+export interface EntryGroup {
+  title: string;
+  /** Une série n'ouvre que la saison où reprendre. */
+  open: boolean;
+  entries: EntryView[];
+}
+
+/** Les fichiers rangés par saison ou par disque. Un film d'un seul fichier n'a pas de liste. */
+export function groupsOf(item: ItemPage, hiding: Hiding): EntryGroup[] {
+  if (item.type === 'movie' && item.entries.length < 2) return [];
+
+  const groups = new Map<string, EntryCard[]>();
+
+  for (const entry of item.entries) {
+    const title = groupTitle(entry, item);
+    groups.set(title, [...(groups.get(title) ?? []), entry]);
+  }
+
+  return [...groups].map(([title, entries]) => ({
+    title,
+    open: item.type !== 'show' || groups.size === 1 || entries.some((x) => x.id === item.resume),
+    entries: entries.map((x) => entryView(x, item, hiding)),
+  }));
+}
+
+function groupTitle(entry: EntryCard, item: ItemPage): string {
+  if (item.type === 'movie') return 'Parties';
+  if (item.type === 'show') return entry.season === 0 ? 'Spéciaux' : `Saison ${entry.season ?? 1}`;
+  if (item.type === 'series') {
+    const units = item.units || 'volumes';
+
+    return units.charAt(0).toLocaleUpperCase('fr') + units.slice(1);
+  }
+  if ((item.discs ?? 1) < 2) return 'Titres';
+
+  const disc = entry.disc ?? 1;
+
+  return [`Disque ${disc}`, item.disc_titles?.[disc]].filter(Boolean).join(' · ');
+}
