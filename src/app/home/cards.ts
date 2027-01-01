@@ -4,6 +4,7 @@ type Hiding = StateView['settings']['hide_spoilers'];
 
 export interface ResumeView {
   id: string;
+  link: string;
   title: string;
   detail: string;
   sources: (string | undefined)[];
@@ -18,6 +19,7 @@ export function resumeView(card: ContinueCard, hiding: Hiding = 'show'): ResumeV
 
   return {
     id: card.id,
+    link: `/titre/${card.item.id}`,
     title: card.item.title,
     detail:
       card.item.type === 'show'
@@ -40,6 +42,8 @@ function episodeName(card: ContinueCard, hidesTitle: boolean): string {
 
 export interface ShelfView {
   id: string;
+  /** Vide pour un artiste, qui n'a pas encore de page. */
+  link: string | null;
   title: string;
   detail: string;
   sources: string[];
@@ -50,6 +54,7 @@ export function shelfView(card: HomeShelf['recent'][number], library: Pick<HomeS
   if (card.type === 'artist') {
     return {
       id: card.id,
+      link: null,
       title: card.title,
       detail: card.n > 1 ? `${card.n} albums` : '1 album',
       sources: [`/img/artist/${card.lib}/${card.id}`, `/img/item/${card.album}`],
@@ -58,5 +63,5 @@ export function shelfView(card: HomeShelf['recent'][number], library: Pick<HomeS
 
   const grouped = library.kind === 'music' || library.kind === 'books';
 
-  return { id: card.id, title: card.title, detail: (grouped && card.grp) || card.year, sources: [card.cover] };
+  return { id: card.id, link: `/titre/${card.id}`, title: card.title, detail: (grouped && card.grp) || card.year, sources: [card.cover] };
 }
