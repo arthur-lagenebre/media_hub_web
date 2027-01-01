@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.view {
+  display: flex;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+:host(.rtl) .view {
+  flex-direction: row-reverse;
+}
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 100dvh;
+}
+.two img {
+  max-width: 50%;
+}
+:host(.fit-width) img {
+  width: 100%;
+  max-height: none;
+}
+.broken {
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+  justify-items: center;
+}

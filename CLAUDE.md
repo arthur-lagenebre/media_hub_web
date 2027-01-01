@@ -37,6 +37,7 @@ Chaque dossier de `src/app` est un domaine.
 - `item/` : la fiche d'un titre (`/titre/:id`), une seule page pour les quatre sortes ; même partage, calculs dans `item.ts`.
 - `music/` : la page d'un artiste (`/artiste/:library/:id`) et la musique. `AudioPlayer` est un service, pour que la file continue d'une page à l'autre ; `PlayerBar` la montre en bas de `Shell`. Le lecteur vidéo la met en pause.
 - `player/` : le lecteur vidéo (`/lecture/:id`), hors du cadre `Shell`. L'API choisit entre fichier tel quel et flux converti ; un flux converti ne s'avance pas, il se redemande avec `start`, et la position est `base + currentTime`. jsdom ne lit pas de vidéo : essayer un changement dans un navigateur, sur la médiathèque factice avec de vraies vidéos.
+- `reader/` : la liseuse (`/livre/:id`), hors du cadre `Shell`. `ReaderPage` porte les commandes, les gestes et la progression ; `Comic` (cbz) et `Novel` (epub) montrent les pages derrière l'interface `Reading`. Un chapitre d'epub est lu par la page, nettoyé et pourvu de jetons par `prepareChapter`, puis posé dans un cadre `sandbox` sans script : ne jamais y ajouter `allow-scripts`. La position d'un roman est « chapitre + part lue », comme dans l'ancienne interface. jsdom ne met pas en page : essayer un changement dans un navigateur.
 
 Les pages se chargent à la demande dans `app.routes.ts`. Aucune ne doit s'appeler `/api`, `/img`, `/media` ou `/book` : ces adresses vont à l'API.
 

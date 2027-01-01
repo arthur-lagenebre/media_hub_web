@@ -93,13 +93,18 @@ describe('playOf', () => {
   it('propose l’épisode que donne l’API, à lire ou à reprendre', () => {
     const progress = { position: 750, duration: 3000, done: false, updated: 0 };
 
-    expect(playOf(show({ resume: 'e2', entries: [entry()] }))).toEqual({ id: 'e2', label: 'Lire : saison 1, épisode 2' });
+    expect(playOf(show({ resume: 'e2', entries: [entry()] }))).toEqual({ link: '/lecture/e2', label: 'Lire : saison 1, épisode 2' });
     expect(playOf(show({ resume: 'e2', entries: [entry({ progress })] }))?.label).toBe('Reprendre : saison 1, épisode 2');
     expect(playOf(show({ type: 'movie', resume: 'e2', entries: [entry()] }))?.label).toBe('Lire');
   });
 
-  it('ne propose rien pour un livre', () => {
-    expect(playOf(show({ type: 'series', resume: 'e2', entries: [entry({ kind: 'book' })] }))).toBeUndefined();
+  it('propose le tome à lire, sauf dans un format que l’API n’ouvre pas', () => {
+    const books = (format: string, ...others: EntryCard[]) =>
+      playOf(show({ type: 'series', resume: 'e2', entries: [entry({ kind: 'book', title: 'Tome 02', format }), ...others] }));
+
+    expect(books('cbz', entry({ id: 'e3' }))).toEqual({ link: '/livre/e2', label: 'Lire : Tome 02' });
+    expect(books('epub')?.label).toBe('Lire');
+    expect(books('cbr')).toBeUndefined();
   });
 });
 

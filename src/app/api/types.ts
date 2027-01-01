@@ -12,6 +12,7 @@ export type ItemPage = Schemas['ItemPage'];
 export type EntryCard = Schemas['EntryCard'];
 export type ArtistPage = Schemas['ArtistPage'];
 export type ArtistTrack = Schemas['ArtistTrack'];
+export type BookView = Schemas['BookView'];
 export type PlayOrder = Schemas['PlayOrder'];
 export type PlayPlan = Schemas['PlayPlan'];
 export type StreamStart = Schemas['StreamStart'];
