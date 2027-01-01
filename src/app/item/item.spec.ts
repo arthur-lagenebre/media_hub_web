@@ -1,5 +1,5 @@
 import type { EntryCard, ItemPage } from '../api/types';
-import { creditsOf, entryView, factsOf, groupsOf, runtime } from './item';
+import { clock, creditsOf, entryView, factsOf, groupsOf, playOf, runtime } from './item';
 
 const episode = {
   id: 'e2',
@@ -89,6 +89,20 @@ describe('groupsOf', () => {
   });
 });
 
+describe('playOf', () => {
+  it('propose l’épisode que donne l’API, à lire ou à reprendre', () => {
+    const progress = { position: 750, duration: 3000, done: false, updated: 0 };
+
+    expect(playOf(show({ resume: 'e2', entries: [entry()] }))).toEqual({ id: 'e2', label: 'Lire : saison 1, épisode 2' });
+    expect(playOf(show({ resume: 'e2', entries: [entry({ progress })] }))?.label).toBe('Reprendre : saison 1, épisode 2');
+    expect(playOf(show({ type: 'movie', resume: 'e2', entries: [entry()] }))?.label).toBe('Lire');
+  });
+
+  it('ne propose rien pour un livre', () => {
+    expect(playOf(show({ type: 'series', resume: 'e2', entries: [entry({ kind: 'book' })] }))).toBeUndefined();
+  });
+});
+
 describe('les lignes de la fiche', () => {
   it('résume un film, une série et des livres', () => {
     const movie = show({ type: 'movie', entries: [entry({ duration: 8880 })], genres: ['Action'], tmdb_rating: 7.8 });
@@ -100,6 +114,10 @@ describe('les lignes de la fiche', () => {
 
   it('passe à l’heure suivante sans écrire 60 minutes', () => {
     expect([runtime(3590), runtime(7170)]).toEqual(['1 h 00', '2 h 00']);
+  });
+
+  it('écrit les heures d’une durée seulement quand il y en a', () => {
+    expect([clock(65), clock(3723)]).toEqual(['1:05', '1:02:03']);
   });
 
   it('ne garde que les crédits connus, et dit les tomes manquants', () => {
