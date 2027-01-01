@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { PlayerPage } from './player/player-page';
 import { signedIn, signedOut } from './session/session.guard';
 
 // `/api`, `/img`, `/media` et `/book` vont à l'API : ne jamais donner ces noms à une page.
@@ -8,6 +9,13 @@ export const routes: Routes = [
     title: 'Connexion · Médiathèque',
     canActivate: [signedOut],
     loadComponent: () => import('./session/login-page').then((x) => x.LoginPage),
+  },
+  {
+    path: 'lecture/:id',
+    title: 'Médiathèque',
+    canActivate: [signedIn],
+    canDeactivate: [(page: PlayerPage) => page.leave()],
+    loadComponent: () => import('./player/player-page').then((x) => x.PlayerPage),
   },
   {
     path: '',

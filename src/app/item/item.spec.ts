@@ -1,5 +1,5 @@
 import type { EntryCard, ItemPage } from '../api/types';
-import { creditsOf, entryView, factsOf, groupsOf, runtime } from './item';
+import { clock, creditsOf, entryView, factsOf, groupsOf, runtime } from './item';
 
 const episode = {
   id: 'e2',
@@ -100,6 +100,10 @@ describe('les lignes de la fiche', () => {
 
   it('passe à l’heure suivante sans écrire 60 minutes', () => {
     expect([runtime(3590), runtime(7170)]).toEqual(['1 h 00', '2 h 00']);
+  });
+
+  it('écrit les heures d’une durée seulement quand il y en a', () => {
+    expect([clock(65), clock(3723)]).toEqual(['1:05', '1:02:03']);
   });
 
   it('ne garde que les crédits connus, et dit les tomes manquants', () => {

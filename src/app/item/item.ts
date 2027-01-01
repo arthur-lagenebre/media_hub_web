@@ -9,10 +9,13 @@ export function runtime(seconds: number): string {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
 }
 
-function trackTime(seconds: number): string {
+/** « 3:32 », ou « 1:02:03 » à partir d'une heure. */
+export function clock(seconds: number): string {
   const whole = Math.round(seconds);
+  const two = (x: number) => String(x).padStart(2, '0');
+  const minutes = Math.floor(whole / 60);
 
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  return minutes < 60 ? `${minutes}:${two(whole % 60)}` : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(whole % 60)}`;
 }
 
 function counted(count: number, one: string, many = `${one}s`): string {
@@ -98,7 +101,7 @@ function entryDetail(entry: EntryCard, item: ItemPage): string {
 
   const guest = entry.artist === item.artist ? '' : entry.artist;
 
-  return [guest, entry.duration ? trackTime(entry.duration) : ''].filter(Boolean).join(' · ');
+  return [guest, entry.duration ? clock(entry.duration) : ''].filter(Boolean).join(' · ');
 }
 
 export interface EntryGroup {
