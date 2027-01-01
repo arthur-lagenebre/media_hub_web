@@ -52,6 +52,20 @@ describe('shelfView', () => {
     });
   });
 
+  it('dit ce qui est vu, lu ou en cours', () => {
+    const mark = (kind: 'movies' | 'shows' | 'books', changes: object) =>
+      shelfView({ id: '1', type: 'movie', title: 'T', cover: '', ...changes } as unknown as Parameters<typeof shelfView>[0], {
+        id: 'x',
+        kind,
+      }).mark;
+
+    expect(mark('movies', { n: 1 })).toBe('');
+    expect(mark('movies', { n: 1, seen: 0, started: 1 })).toBe('En cours');
+    expect(mark('movies', { n: 1, seen: 1, started: 0 })).toBe('Vu');
+    expect(mark('shows', { n: 10, seen: 3, started: 1 })).toBe('3 sur 10');
+    expect(mark('books', { n: 2, seen: 2 })).toBe('Lu');
+  });
+
   it('ouvre une saga sur ses films', () => {
     const saga = { id: 's1', lib: 'films', type: 'saga', title: 'Alien', n: 4, cover_urls: ['/img/item/1'] } as unknown as Parameters<
       typeof shelfView

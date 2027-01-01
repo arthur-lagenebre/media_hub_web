@@ -32,6 +32,21 @@ li {
   width: calc(var(--cover) + 1.25rem);
 }
 
+a {
+  position: relative;
+}
+/* Sur l'image, en haut à gauche : elle ne décale pas la planche. */
+.mark {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--wall);
+  color: var(--edge);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 app-cover {
   width: var(--cover);
   aspect-ratio: var(--ratio);
