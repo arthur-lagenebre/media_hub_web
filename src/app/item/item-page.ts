@@ -32,7 +32,7 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
                 <progress [value]="view.film!.ratio" [attr.aria-label]="'Progression de ' + view.title"></progress>
               }
               @if (view.play; as play) {
-                <a class="play" [routerLink]="['/lecture', play.id]" [state]="{ fromItem: true }">{{ play.label }}</a>
+                <a class="play" [routerLink]="play.link" [state]="{ fromItem: true }">{{ play.label }}</a>
               } @else if (view.tracks.length) {
                 <button type="button" class="play" (click)="audio.play(view.tracks)">Écouter</button>
               }
@@ -88,8 +88,8 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
                     }
                     <div class="text">
                       <h3>
-                        @if (view.play) {
-                          <a [routerLink]="['/lecture', entry.id]" [state]="{ fromItem: true }">{{ entry.title }}</a>
+                        @if (view.mayPlay && entry.link) {
+                          <a [routerLink]="entry.link" [state]="{ fromItem: true }">{{ entry.title }}</a>
                         } @else if (view.tracks.length) {
                           <button
                             type="button"
@@ -161,6 +161,7 @@ export class ItemPage {
 
     return {
       ...item,
+      mayPlay,
       play: mayPlay ? playOf(item) : undefined,
       tracks: mayPlay ? tracksOf(item) : [],
       artists: artistsOf(item),

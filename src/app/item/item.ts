@@ -82,6 +82,8 @@ export function tracksOf(item: ItemPage): Track[] {
 
 export interface EntryView {
   id: string;
+  /** La page qui lit ce fichier ; vide s'il ne s'y lit pas. */
+  link: string;
   title: string;
   detail: string;
   summary: string;
@@ -99,6 +101,7 @@ export function entryView(entry: EntryCard, item: ItemPage, hiding: Hiding): Ent
 
   return {
     id: entry.id,
+    link: linkOf(entry),
     title: entryTitle(entry, item, hides === 'all'),
     detail: entryDetail(entry, item),
     summary: hides === 'image_summary' || hides === 'all' ? '' : entry.summary,
@@ -106,6 +109,13 @@ export function entryView(entry: EntryCard, item: ItemPage, hiding: Hiding): Ent
     done: !!progress?.done,
     ratio: progress && !progress.done && progress.duration > 0 ? Math.min(1, progress.position / progress.duration) : 0,
   };
+}
+
+/** Une piste se lit sans changer de page ; un livre, seulement dans les formats que l'API sait ouvrir. */
+function linkOf(entry: EntryCard): string {
+  if (entry.kind === 'video') return `/lecture/${entry.id}`;
+
+  return entry.kind === 'book' && ['cbz', 'epub'].includes(entry.format) ? `/livre/${entry.id}` : '';
 }
 
 function entryTitle(entry: EntryCard, item: ItemPage, hidden: boolean): string {
@@ -125,18 +135,22 @@ function entryDetail(entry: EntryCard, item: ItemPage): string {
   return [guest, entry.duration ? clock(entry.duration) : ''].filter(Boolean).join(' · ');
 }
 
-/** Le bouton de lecture d'une vidéo : le fichier que l'API propose, et ce que fera le bouton. */
-export function playOf(item: ItemPage): { id: string; label: string } | undefined {
+/** Le bouton de lecture d'une vidéo ou d'un livre : le fichier que l'API propose, et ce que fera le bouton. */
+export function playOf(item: ItemPage): { link: string; label: string } | undefined {
   const entry = item.entries.find((x) => x.id === item.resume);
 
-  if (entry?.kind !== 'video') return undefined;
+  const link = entry && linkOf(entry);
+
+  if (!link) return undefined;
 
   const verb = entry.progress && !entry.progress.done ? 'Reprendre' : 'Lire';
   const place = [entry.season ? `saison ${entry.season}` : '', entry.number === null ? '' : `épisode ${entry.number}`]
     .filter(Boolean)
     .join(', ');
 
-  return { id: entry.id, label: item.type === 'show' && place ? `${verb} : ${place}` : verb };
+  const name = item.type === 'show' ? place : item.type === 'series' && item.entries.length > 1 ? entry.title : '';
+
+  return { link, label: name ? `${verb} : ${name}` : verb };
 }
 
 export interface EntryGroup {
