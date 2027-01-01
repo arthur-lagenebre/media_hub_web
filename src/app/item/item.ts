@@ -160,6 +160,9 @@ export interface EntryGroup {
   title: string;
   /** Une série n'ouvre que la saison où reprendre. */
   open: boolean;
+  done: boolean;
+  /** Une saison parmi d'autres se marque vue à part ; l'API la désigne par ce numéro. */
+  season?: number;
   entries: EntryView[];
 }
 
@@ -176,9 +179,15 @@ export function groupsOf(item: ItemPage, hiding: Hiding): EntryGroup[] {
 
   return [...groups].map(([title, entries]) => ({
     title,
+    done: isDone(entries),
+    season: item.type === 'show' && groups.size > 1 ? (entries[0].season ?? undefined) : undefined,
     open: item.type !== 'show' || groups.size === 1 || entries.some((x) => x.id === item.resume),
     entries: entries.map((x) => entryView(x, item, hiding)),
   }));
+}
+
+export function isDone(entries: readonly EntryCard[]): boolean {
+  return entries.length > 0 && entries.every((x) => x.progress?.done);
 }
 
 function groupTitle(entry: EntryCard, item: ItemPage): string {
