@@ -98,16 +98,6 @@ label {
   gap: 0.5rem;
   align-items: center;
 }
-select {
-  max-width: 14rem;
-  min-height: 2.75rem;
-  padding: 0 0.5rem;
-  border: 0;
-  border-radius: 0.35rem;
-  background: var(--panel);
-  color: var(--label);
-  font: inherit;
-}
 
 .notice {
   position: absolute;

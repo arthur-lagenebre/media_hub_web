@@ -75,6 +75,17 @@ button {
   cursor: pointer;
 }
 
+select {
+  max-width: 14rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  color: var(--label);
+  font: inherit;
+}
+
 .card-link {
   display: block;
   text-decoration: none;
@@ -121,10 +132,4 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--edge);
   outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }

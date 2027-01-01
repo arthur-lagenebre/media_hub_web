@@ -1,0 +1,61 @@
+main {
+  padding: 2rem 0 4rem;
+}
+h1 {
+  padding: 0 var(--gutter);
+  overflow-wrap: anywhere;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.failure h1 {
+  padding: 0;
+}
+.back {
+  display: inline-grid;
+  min-height: 2.75rem;
+  margin-left: var(--gutter);
+  align-content: center;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) 0;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--faded);
+  font-size: 0.9rem;
+}
+input {
+  width: 16rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  color: var(--label);
+  font-size: 1rem;
+}
+.count {
+  padding: 1.25rem var(--gutter) 0;
+  color: var(--faded);
+}
+.stale {
+  opacity: 0.5;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem var(--gutter) 0;
+}
+nav a {
+  display: grid;
+  min-height: 2.75rem;
+  align-content: center;
+}

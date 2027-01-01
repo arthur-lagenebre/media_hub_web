@@ -1,4 +1,4 @@
-import type { ContinueCard, HomeShelf, StateView } from '../api/types';
+import type { ContinueCard, HomeShelf, LibraryPage, StateView } from '../api/types';
 
 type Hiding = StateView['settings']['hide_spoilers'];
 
@@ -42,22 +42,35 @@ function episodeName(card: ContinueCard, hidesTitle: boolean): string {
 
 export interface ShelfView {
   id: string;
-  /** Vide pour un artiste, qui n'a pas encore de page. */
-  link: string | null;
+  link: string;
+  /** Un artiste ou une saga ouvrent leur bibliothèque, réduite à leurs titres. */
+  params?: { group: string };
   title: string;
   detail: string;
   sources: string[];
 }
 
 /** Ce que montre une étiquette de rayon. La musique arrive par albums ou par artistes, selon le réglage du compte. */
-export function shelfView(card: HomeShelf['recent'][number], library: Pick<HomeShelf, 'id' | 'kind'>): ShelfView {
+export function shelfView(card: LibraryPage['items'][number], library: Pick<HomeShelf, 'id' | 'kind'>): ShelfView {
   if (card.type === 'artist') {
     return {
       id: card.id,
-      link: null,
+      link: `/bibliotheque/${card.lib}`,
+      params: { group: card.title },
       title: card.title,
       detail: card.n > 1 ? `${card.n} albums` : '1 album',
       sources: [`/img/artist/${card.lib}/${card.id}`, `/img/item/${card.album}`],
+    };
+  }
+
+  if (card.type === 'saga') {
+    return {
+      id: card.id,
+      link: `/bibliotheque/${card.lib}`,
+      params: { group: card.title },
+      title: card.title,
+      detail: `Saga, ${card.n} films`,
+      sources: card.cover_urls,
     };
   }
 

@@ -31,8 +31,9 @@ Chaque dossier de `src/app` est un domaine.
 - `api/` : `schema.ts` est généré depuis `api/openapi.json`, ne modifier ni l'un ni l'autre à la main (README, « Types de l'API »). `types.ts` nomme les types utilisés : importer de là, jamais de `schema.ts`. `errorMessage` donne le texte à montrer pour une erreur.
 - `session/` : `Session` garde les deux jetons, l'intercepteur ajoute celui de session aux appels `/api/` et ferme la session sur un 401, les gardes `signedIn` et `signedOut` protègent les routes.
 - `media/` : `MediaUrls` (et le pipe `mediaUrl`) est le seul endroit qui met un jeton dans une adresse. `Cover` montre une image, avec ses adresses de repli.
-- `shell/` : `Shell` est le cadre des pages connectées ; `HubState` lit `/api/state` (bibliothèques, droits, réglages) et renouvelle le jeton.
+- `shell/` : `Shell` est le cadre des pages connectées ; `HubState` lit `/api/state` (bibliothèques, droits, réglages) et renouvelle le jeton. `restoreScroll` : à appeler dans une page qui charge ses données, pour que « Retour » retrouve sa place.
 - `home/` : l'accueil. Ce que montre une carte se calcule dans des fonctions pures (`cards.ts`), testées sans composant.
+- `library/` : la grille d'une bibliothèque (`/bibliotheque/:id`). Filtres, tri et page vivent dans l'adresse, sous les noms de l'API ; `?group=` la réduit à une saga ou un artiste. Les cartes sont celles de `home/shelf.ts`.
 - `item/` : la fiche d'un titre (`/titre/:id`), une seule page pour les quatre sortes ; même partage, calculs dans `item.ts`.
 - `player/` : le lecteur vidéo (`/lecture/:id`), hors du cadre `Shell`. L'API choisit entre fichier tel quel et flux converti ; un flux converti ne s'avance pas, il se redemande avec `start`, et la position est `base + currentTime`. jsdom ne lit pas de vidéo : essayer un changement dans un navigateur, sur la médiathèque factice avec de vraies vidéos.
 
