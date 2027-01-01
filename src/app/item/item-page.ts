@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api/api-error';
@@ -58,7 +58,27 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
                   @for (credit of view.credits; track credit.label) {
                     <div>
                       <dt>{{ credit.label }}</dt>
-                      <dd>{{ credit.text }}</dd>
+                      @if (credit.people) {
+                        <dd>
+                          <ul class="people">
+                            @for (person of wholeCast() ? credit.people : credit.people.slice(0, fewPeople); track $index) {
+                              <li>
+                                <a [routerLink]="['/personne', person.name]">{{ person.name }}</a>
+                                @if (person.role) {
+                                  <span class="detail">{{ person.role }}</span>
+                                }
+                              </li>
+                            }
+                          </ul>
+                          @if (credit.people.length > fewPeople) {
+                            <button type="button" [attr.aria-expanded]="wholeCast()" (click)="wholeCast.set(!wholeCast())">
+                              {{ wholeCast() ? 'Voir moins' : 'Voir les ' + credit.people.length + ' noms' }}
+                            </button>
+                          }
+                        </dd>
+                      } @else {
+                        <dd>{{ credit.text }}</dd>
+                      }
                     </div>
                   }
                 </dl>
@@ -146,6 +166,10 @@ export class ItemPage {
 
   /** Donné par l'adresse de la page. */
   readonly id = input.required<string>();
+
+  /** Une longue distribution repousserait les épisodes hors de l'écran. */
+  protected readonly fewPeople = 8;
+  protected readonly wholeCast = linkedSignal({ source: this.id, computation: () => false });
 
   protected readonly item = httpResource<ItemAnswer>(() => `/api/item/${encodeURIComponent(this.id())}`);
   protected readonly message = computed(() => errorMessage(this.item.error()));

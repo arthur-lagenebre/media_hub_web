@@ -59,6 +59,7 @@ dt {
   color: var(--edge);
 }
 h3 a,
+.people a,
 .artist {
   display: inline-grid;
   min-height: 2.75rem;
@@ -79,6 +80,19 @@ dt {
 dd {
   grid-column: 2;
   margin: 0;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+.people span {
+  margin-left: 0.4rem;
+}
+/* Sur plusieurs lignes de noms, l'intitulé reste à côté de la première. */
+dt:has(+ dd .people) {
+  align-self: start;
+  line-height: 2.75rem;
 }
 .links {
   display: flex;

@@ -158,4 +158,15 @@ describe('les lignes de la fiche', () => {
       { label: 'Manquants', text: '3, 5' },
     ]);
   });
+
+  it('donne un lien aux réalisateurs et aux acteurs, pas aux scénaristes', () => {
+    const actors = [{ name: 'Sigourney Weaver', role: 'Ripley' }];
+
+    expect(creditsOf(show({ directors: ['Ridley Scott'], writers: ['Dan O’Bannon'], actors }))).toEqual([
+      { label: 'Réalisation', text: '', people: [{ name: 'Ridley Scott' }] },
+      { label: 'Scénario', text: 'Dan O’Bannon' },
+      { label: 'Avec', text: '', people: actors },
+    ]);
+    expect(creditsOf(show({ directors: [], actors: [] }))).toEqual([]);
+  });
 });
