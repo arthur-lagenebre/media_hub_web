@@ -10,8 +10,13 @@ export class HubState {
   private readonly state = httpResource<StateView>(() => (this.session.isOpen() ? '/api/state' : undefined));
 
   readonly value = computed(() => (this.state.hasValue() ? this.state.value() : undefined));
+  readonly error = this.state.error;
   readonly libraries = computed(() => this.value()?.libraries ?? []);
   readonly settings = computed(() => this.value()?.settings);
+
+  reload(): void {
+    this.state.reload();
+  }
 
   constructor() {
     effect(() => {

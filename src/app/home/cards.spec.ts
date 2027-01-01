@@ -45,10 +45,23 @@ describe('shelfView', () => {
   it('montre un artiste par sa photo, puis à défaut par la pochette d’un album', () => {
     expect(shelfView(artist, { id: 'musique', kind: 'music' })).toEqual({
       id: 'a1',
-      link: null,
+      link: '/bibliotheque/musique',
+      params: { group: 'Daft Punk' },
       title: 'Daft Punk',
       detail: '4 albums',
       sources: ['/img/artist/musique/a1', '/img/item/9'],
+    });
+  });
+
+  it('ouvre une saga sur ses films', () => {
+    const saga = { id: 's1', lib: 'films', type: 'saga', title: 'Alien', n: 4, cover_urls: ['/img/item/1'] } as unknown as Parameters<
+      typeof shelfView
+    >[0];
+
+    expect(shelfView(saga, { id: 'films', kind: 'movies' })).toMatchObject({
+      link: '/bibliotheque/films',
+      params: { group: 'Alien' },
+      detail: 'Saga, 4 films',
     });
   });
 });

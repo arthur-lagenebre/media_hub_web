@@ -23,6 +23,7 @@ export const routes: Routes = [
     loadComponent: () => import('./shell/shell').then((x) => x.Shell),
     children: [
       { path: '', pathMatch: 'full', title: 'Médiathèque', loadComponent: () => import('./home/home-page').then((x) => x.HomePage) },
+      { path: 'bibliotheque/:id', title: 'Médiathèque', loadComponent: () => import('./library/library-page').then((x) => x.LibraryPage) },
       { path: 'titre/:id', title: 'Médiathèque', loadComponent: () => import('./item/item-page').then((x) => x.ItemPage) },
     ],
   },

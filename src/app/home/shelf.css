@@ -20,6 +20,10 @@ ul {
   padding: 1rem var(--gutter) 0.5rem;
   overflow-x: auto;
 }
+.grid {
+  flex-wrap: wrap;
+  row-gap: 1.75rem;
+}
 ul:focus-visible {
   outline-offset: -3px;
 }
