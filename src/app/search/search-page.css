@@ -1,0 +1,66 @@
+main {
+  padding: 2rem 0 4rem;
+}
+h1,
+h2 {
+  padding: 0 var(--gutter);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+h2 {
+  font-size: 1.5rem;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 40rem;
+  padding: 1.25rem var(--gutter) 0;
+}
+label {
+  color: var(--faded);
+}
+input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  color: var(--label);
+  font-size: 1.15rem;
+}
+.count {
+  padding: 1.25rem var(--gutter) 0;
+  color: var(--faded);
+}
+.count:empty {
+  padding: 0;
+}
+.problem {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) 0;
+  justify-items: start;
+}
+.stale {
+  opacity: 0.5;
+}
+
+section {
+  margin-top: 2rem;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  padding: 0.5rem var(--gutter) 0;
+}
+.people a {
+  display: inline-grid;
+  min-height: 2.75rem;
+  align-content: center;
+}
+.people span {
+  margin-left: 0.5rem;
+  color: var(--faded);
+}

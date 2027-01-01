@@ -34,6 +34,7 @@ Chaque dossier de `src/app` est un domaine.
 - `shell/` : `Shell` est le cadre des pages connectées ; `HubState` lit `/api/state` (bibliothèques, droits, réglages) et renouvelle le jeton. `restoreScroll` : à appeler dans une page qui charge ses données, pour que « Retour » retrouve sa place.
 - `home/` : l'accueil. Ce que montre une carte se calcule dans des fonctions pures (`cards.ts`), testées sans composant.
 - `library/` : la grille d'une bibliothèque (`/bibliotheque/:id`). Filtres, tri et page vivent dans l'adresse, sous les noms de l'API ; `?group=` la réduit à une saga. Les cartes sont celles de `home/shelf.ts`.
+- `search/` : la recherche dans toutes les bibliothèques (`/recherche?q=`) et la page d'une personne (`/personne/:name`, l'API la désigne par son nom). `Results` montre les titres trouvés, par bibliothèque, dans les deux.
 - `item/` : la fiche d'un titre (`/titre/:id`), une seule page pour les quatre sortes ; même partage, calculs dans `item.ts`.
 - `music/` : la page d'un artiste (`/artiste/:library/:id`) et la musique. `AudioPlayer` est un service, pour que la file continue d'une page à l'autre ; `PlayerBar` la montre en bas de `Shell`. Le lecteur vidéo la met en pause.
 - `player/` : le lecteur vidéo (`/lecture/:id`), hors du cadre `Shell`. L'API choisit entre fichier tel quel et flux converti ; un flux converti ne s'avance pas, il se redemande avec `start`, et la position est `base + currentTime`. jsdom ne lit pas de vidéo : essayer un changement dans un navigateur, sur la médiathèque factice avec de vraies vidéos.
