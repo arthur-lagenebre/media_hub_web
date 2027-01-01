@@ -1,15 +1,15 @@
-import { httpResource } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api/api-error';
-import type { ItemPage as ItemAnswer } from '../api/types';
+import type { ItemPage as ItemAnswer, ItemSeenChange, RatingChange, SeenChange } from '../api/types';
 import { Shelf } from '../home/shelf';
 import { Cover } from '../media/cover';
 import { AudioPlayer, type Track } from '../music/audio-player';
 import { HubState } from '../shell/hub-state';
 import { restoreScroll } from '../shell/restore-scroll';
-import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } from './item';
+import { artistsOf, creditsOf, entryView, factsOf, groupsOf, isDone, playOf, tracksOf } from './item';
 
 /** La fiche d'un film, d'une série, d'un album ou d'une série de livres. */
 @Component({
@@ -31,10 +31,30 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
               } @else if (view.film?.ratio) {
                 <progress [value]="view.film!.ratio" [attr.aria-label]="'Progression de ' + view.title"></progress>
               }
-              @if (view.play; as play) {
-                <a class="play" [routerLink]="play.link" [state]="{ fromItem: true }">{{ play.label }}</a>
-              } @else if (view.tracks.length) {
-                <button type="button" class="play" (click)="audio.play(view.tracks)">Écouter</button>
+              <div class="actions">
+                @if (view.play; as play) {
+                  <a class="play" [routerLink]="play.link" [state]="{ fromItem: true }">{{ play.label }}</a>
+                } @else if (view.tracks.length) {
+                  <button type="button" class="play" (click)="audio.play(view.tracks)">Écouter</button>
+                }
+                @if (view.type !== 'album' && view.entries.length) {
+                  <button type="button" (click)="markItem(!view.done, view.entries.length)">
+                    {{ view.entries.length > 1 ? 'Tout marquer' : 'Marquer' }} comme {{ view.done ? 'non ' : '' }}{{ view.word }}
+                  </button>
+                }
+              </div>
+              @if (view.type === 'movie' || view.type === 'show') {
+                <div class="actions" role="group" aria-label="Mon avis">
+                  @for (choice of ratings; track choice.value) {
+                    <button
+                      type="button"
+                      [attr.aria-pressed]="view.rating === choice.value"
+                      (click)="rate(view.rating === choice.value ? null : choice.value)"
+                    >
+                      {{ choice.label }}
+                    </button>
+                  }
+                </div>
               }
               @if (view.summary) {
                 <p class="summary">{{ view.summary }}</p>
@@ -100,6 +120,11 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
               <summary>
                 <h2>{{ group.title }}</h2>
               </summary>
+              @if (group.season !== undefined) {
+                <button type="button" (click)="markItem(!group.done, group.entries.length, group.season)">
+                  Marquer la saison comme {{ group.done ? 'non ' : '' }}vue
+                </button>
+              }
               <ul>
                 @for (entry of group.entries; track entry.id) {
                   <li class="entry">
@@ -131,8 +156,21 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
                       }
                     </div>
                     <p class="detail">{{ entry.detail }}</p>
-                    @if (entry.done) {
-                      <p class="done">{{ view.type === 'series' ? 'Lu' : view.type === 'album' ? 'Écouté' : 'Vu' }}</p>
+                    @if (view.type !== 'album') {
+                      <button
+                        type="button"
+                        [class.done]="entry.done"
+                        [attr.aria-label]="
+                          entry.done
+                            ? view.seen + ' : ' + entry.title + '. Marquer comme non ' + view.word
+                            : 'Marquer ' + view.word + ' : ' + entry.title
+                        "
+                        (click)="markEntry(entry.id, !entry.done)"
+                      >
+                        {{ entry.done ? view.seen : 'Marquer ' + view.word }}
+                      </button>
+                    } @else if (entry.done) {
+                      <p class="done">Écouté</p>
                     }
                   </li>
                 }
@@ -148,6 +186,9 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
               }
             </section>
           }
+          @if (problem()) {
+            <p class="problem" role="alert">{{ problem() }}</p>
+          }
         </article>
       } @else if (item.error()) {
         <div class="failure" role="alert">
@@ -161,6 +202,7 @@ import { artistsOf, creditsOf, entryView, factsOf, groupsOf, playOf, tracksOf } 
   `,
 })
 export class ItemPage {
+  private readonly http = inject(HttpClient);
   private readonly hub = inject(HubState);
   protected readonly audio = inject(AudioPlayer);
 
@@ -171,8 +213,22 @@ export class ItemPage {
   protected readonly fewPeople = 8;
   protected readonly wholeCast = linkedSignal({ source: this.id, computation: () => false });
 
+  protected readonly ratings = [
+    { value: 'up', label: 'J’aime' },
+    { value: 'mid', label: 'Bof' },
+    { value: 'down', label: 'Je n’aime pas' },
+  ] as const;
+  /** Pourquoi le dernier changement n'a pas été enregistré. */
+  protected readonly problem = linkedSignal({ source: this.id, computation: () => '' });
+
   protected readonly item = httpResource<ItemAnswer>(() => `/api/item/${encodeURIComponent(this.id())}`);
   protected readonly message = computed(() => errorMessage(this.item.error()));
+
+  /** Le fichier où reprendre à l'ouverture de la fiche : marquer une saison vue ne doit pas la refermer sous le doigt. */
+  private readonly opening = linkedSignal<{ id: string; item?: ItemAnswer }, string | null | undefined>({
+    source: () => ({ id: this.id(), item: this.item.hasValue() ? this.item.value() : undefined }),
+    computation: ({ id, item }, previous) => (previous?.source.id === id && previous.source.item ? previous.value : item?.resume),
+  });
 
   protected readonly view = computed(() => {
     if (!this.item.hasValue()) return undefined;
@@ -186,13 +242,16 @@ export class ItemPage {
     return {
       ...item,
       mayPlay,
+      done: isDone(item.entries),
+      word: item.type === 'series' ? 'lu' : 'vu',
+      seen: item.type === 'series' ? 'Lu' : 'Vu',
       play: mayPlay ? playOf(item) : undefined,
       tracks: mayPlay ? tracksOf(item) : [],
       artists: artistsOf(item),
       facts: factsOf(item),
       credits: creditsOf(item),
       film: item.type === 'movie' && item.entries.length === 1 ? entryView(item.entries[0], item, hiding) : undefined,
-      groups: groupsOf(item, hiding),
+      groups: groupsOf({ ...item, resume: this.opening() ?? null }, hiding),
       sagas: item.sagas?.filter((x) => x.films.length > 1) ?? [],
     };
   });
@@ -203,6 +262,33 @@ export class ItemPage {
     restoreScroll(() => this.item.hasValue());
     effect(() => {
       if (this.item.hasValue()) title.setTitle(`${this.item.value().title} · Médiathèque`);
+    });
+  }
+
+  protected markEntry(id: string, done: boolean): void {
+    this.save(`/api/entry/${encodeURIComponent(id)}/seen`, { done } satisfies SeenChange);
+  }
+
+  /** Marque tout le titre, ou une saison. Plusieurs fichiers d'un coup ne se rattrapent pas : on demande d'abord. */
+  protected markItem(done: boolean, count: number, season?: number): void {
+    const consequence = done ? 'Les positions de lecture en cours seront perdues.' : 'Leur progression sera effacée.';
+
+    if (count > 1 && !confirm(`Changer ${count} fichiers d’un coup ? ${consequence}`)) return;
+    this.save(`/api/item/${encodeURIComponent(this.id())}/seen`, { done, season } satisfies ItemSeenChange);
+  }
+
+  protected rate(rating: RatingChange['rating']): void {
+    this.save(`/api/item/${encodeURIComponent(this.id())}/rating`, { rating } satisfies RatingChange);
+  }
+
+  /** La fiche relue dit ce que l'API a gardé, et le fichier à lire ensuite. */
+  private save(url: string, change: object): void {
+    this.http.post(url, change).subscribe({
+      next: () => {
+        this.problem.set('');
+        this.item.reload();
+      },
+      error: (error: unknown) => this.problem.set(errorMessage(error)),
     });
   }
 

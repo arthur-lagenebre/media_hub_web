@@ -74,6 +74,18 @@ describe('groupsOf', () => {
     ]);
   });
 
+  it('dit quelle saison marquer vue, et si elle l’est déjà', () => {
+    const progress = { position: 3000, duration: 3000, done: true, updated: 0 };
+    const seasons = [entry({ id: 'a', progress }), entry({ id: 'b', season: 2, progress }), entry({ id: 'c', season: 2 })];
+
+    expect(groupsOf(show({ entries: seasons }), 'show').map((x) => [x.season, x.done])).toEqual([
+      [1, true],
+      [2, false],
+    ]);
+    // Une seule saison : le bouton de la fiche suffit.
+    expect(groupsOf(show({ entries: [seasons[0]] }), 'show')[0].season).toBeUndefined();
+  });
+
   it('range un album par disque, tous ouverts', () => {
     const entries = [entry({ id: 'a', disc: 1 }), entry({ id: 'b', disc: 2 })];
     const groups = groupsOf(show({ type: 'album', entries, discs: 2, disc_titles: { 2: 'Bonus' } }), 'show');
