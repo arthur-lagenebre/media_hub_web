@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { HomeShelf } from '../api/types';
 import { Cover } from '../media/cover';
 import { shelfView } from './cards';
@@ -6,7 +7,7 @@ import { shelfView } from './cards';
 /** Un rayon : des couvertures posées sur une même planche, l'étiquette de chacune en dessous. */
 @Component({
   selector: 'app-shelf',
-  imports: [Cover],
+  imports: [Cover, RouterLink],
   styleUrl: './shelf.css',
   host: { '[attr.data-kind]': 'library().kind' },
   template: `
@@ -14,9 +15,11 @@ import { shelfView } from './cards';
     <ul tabindex="0" [attr.aria-label]="label()">
       @for (item of views(); track item.id) {
         <li>
-          <app-cover [sources]="item.sources" [title]="item.title" />
-          <p class="title">{{ item.title }}</p>
-          <p class="detail">{{ item.detail }}</p>
+          <a class="card-link" [routerLink]="item.link">
+            <app-cover [sources]="item.sources" [title]="item.title" />
+            <p class="title">{{ item.title }}</p>
+            <p class="detail">{{ item.detail }}</p>
+          </a>
         </li>
       }
     </ul>

@@ -4,7 +4,7 @@
 
 L'interface web de [media_hub_api](https://github.com/arthur-lagenebre/media_hub_api), pour l'ordinateur et la tablette. Angular 22, sans autre bibliothèque.
 
-Fait : connexion par jeton, barre des bibliothèques, accueil (Reprendre, derniers ajouts, pas encore vus). Les cartes ne s'ouvrent pas encore : ni fiche, ni lecteur.
+Fait : connexion par jeton, barre des bibliothèques, accueil (Reprendre, derniers ajouts, pas encore vus), fiche d'un film, d'une série, d'un album ou d'une série de livres. Rien ne se lit encore, et un artiste n'a pas de page.
 
 ## Lancer
 

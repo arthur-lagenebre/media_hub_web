@@ -1,11 +1,15 @@
 import type { ContinueCard } from '../api/types';
 import { resumeView, shelfView } from './cards';
 
-const item = { type: 'show', title: 'Dark', cover: '/img/item/1' };
+const item = { id: '1', type: 'show', title: 'Dark', cover: '/img/item/1' };
 const episode = { id: '2', item, image: '/img/entry/2', title: 'Suite', season: 1, number: 2, position: 0, total: 3000, resume: false };
 const card = (changes: object = {}) => ({ ...episode, ...changes }) as unknown as ContinueCard;
 
 describe('resumeView', () => {
+  it('mène à la fiche de la série, pas de l’épisode', () => {
+    expect(resumeView(card()).link).toBe('/titre/1');
+  });
+
   it('montre l’image de l’épisode, puis à défaut celle de la série', () => {
     expect(resumeView(card(), 'show').sources).toEqual(['/img/entry/2', '/img/item/1']);
   });
@@ -41,6 +45,7 @@ describe('shelfView', () => {
   it('montre un artiste par sa photo, puis à défaut par la pochette d’un album', () => {
     expect(shelfView(artist, { id: 'musique', kind: 'music' })).toEqual({
       id: 'a1',
+      link: null,
       title: 'Daft Punk',
       detail: '4 albums',
       sources: ['/img/artist/musique/a1', '/img/item/9'],

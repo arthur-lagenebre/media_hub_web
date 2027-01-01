@@ -1,5 +1,9 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import { Component, afterRenderEffect, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, Scroll } from '@angular/router';
+import { filter } from 'rxjs';
 import { errorMessage } from '../api/api-error';
 import type { HomePage as HomeAnswer } from '../api/types';
 import { Cover } from '../media/cover';
@@ -9,7 +13,7 @@ import { Shelf } from './shelf';
 
 @Component({
   selector: 'app-home-page',
-  imports: [Cover, Shelf],
+  imports: [Cover, RouterLink, Shelf],
   styleUrl: './home-page.css',
   template: `
     <main>
@@ -20,12 +24,14 @@ import { Shelf } from './shelf';
             <ul class="resumes">
               @for (card of resumes(); track card.id) {
                 <li>
-                  <app-cover [sources]="card.sources" [title]="card.title" [width]="480" />
-                  @if (card.ratio) {
-                    <progress [value]="card.ratio" [attr.aria-label]="'Progression de ' + card.title"></progress>
-                  }
-                  <p class="title">{{ card.title }}</p>
-                  <p class="detail">{{ card.detail }}</p>
+                  <a class="card-link" [routerLink]="card.link">
+                    <app-cover [sources]="card.sources" [title]="card.title" [width]="480" />
+                    @if (card.ratio) {
+                      <progress [value]="card.ratio" [attr.aria-label]="'Progression de ' + card.title"></progress>
+                    }
+                    <p class="title">{{ card.title }}</p>
+                    <p class="detail">{{ card.detail }}</p>
+                  </a>
                 </li>
               }
             </ul>
@@ -66,6 +72,8 @@ import { Shelf } from './shelf';
 })
 export class HomePage {
   private readonly hub = inject(HubState);
+  private readonly viewport = inject(ViewportScroller);
+  private readonly scroll = toSignal(inject(Router).events.pipe(filter((x) => x instanceof Scroll)));
 
   protected readonly home = httpResource<HomeAnswer>(() => '/api/home');
   protected readonly message = computed(() => errorMessage(this.home.error()));
@@ -78,4 +86,15 @@ export class HomePage {
 
     return settings && this.home.hasValue() ? this.home.value().continue.map((x) => resumeView(x, settings.hide_spoilers)) : [];
   });
+
+  constructor() {
+    // Le routeur défile avant l'arrivée des rayons : on refait son défilement une fois la page remplie.
+    afterRenderEffect(() => {
+      const scroll = this.scroll();
+
+      if (!scroll || !this.home.hasValue()) return;
+      if (scroll.position) this.viewport.scrollToPosition(scroll.position);
+      else if (scroll.anchor) this.viewport.scrollToAnchor(scroll.anchor);
+    });
+  }
 }
